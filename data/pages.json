@@ -73,8 +73,8 @@
     "path": "/services/qa-automation/",
     "src": "service-qa-automation-en.html",
     "crumb": "QA Automation",
-    "title": "QA Automation & Release Confidence | Juan Manuel Zaragoza",
-    "description": "I build Playwright and Pest test suites for Laravel and SaaS products. Post-deploy quality gates, payment gateway tests, and E2E coverage. Ship without anxiety."
+    "title": "Test Automation Services — Laravel & Playwright",
+    "description": "Test automation services for Laravel and SaaS: Playwright and Pest suites, post-deploy quality gates and E2E coverage. Ship without anxiety."
   },
   "serviceRescateProyectosES": {
     "path": "/es/services/project-rescue/",
@@ -94,8 +94,8 @@
     "path": "/es/services/qa-automation/",
     "src": "service-automatizacion-qa-laravel.html",
     "crumb": "Automatización QA",
-    "title": "Automatización de QA y seguridad en releases | Juan Manuel Zaragoza",
-    "description": "Suites de tests con Playwright y Pest para Laravel y SaaS. Gates post-deploy, tests de pasarelas de pago y cobertura E2E. Publicá sin ansiedad."
+    "title": "Automatización QA para Laravel | Juan Manuel Zaragoza",
+    "description": "Servicios de automatización de tests para Laravel y SaaS: suites Playwright y Pest, gates post-deploy, pruebas de pasarelas de pago y cobertura E2E."
   },
   "about": {
     "path": "/about/",
