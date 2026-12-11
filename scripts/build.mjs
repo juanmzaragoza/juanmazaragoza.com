@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://juanmazaragoza.com';
@@ -13,6 +14,18 @@ const EMAIL = 'hola@juanmazaragoza.com';
 const GA4_ID = 'G-7ZJFFTN5W2';
 const OG_DEFAULT = '/images/og-preview.jpg';
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
+
+// Sitemap lastmod: date of the last commit touching a source file; today if it
+// has uncommitted changes (or git is unavailable).
+const git = (args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+function lastmodOf(file) {
+  try {
+    if (git(['status', '--porcelain', '--', file])) return BUILD_DATE;
+    return git(['log', '-1', '--format=%cs', '--', file]) || BUILD_DATE;
+  } catch {
+    return BUILD_DATE;
+  }
+}
 
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const readJson = (p) => JSON.parse(read(p));
@@ -483,12 +496,16 @@ function getHreflangs(urlPath) {
 }
 
 const outputs = [];
-function write(urlPath, html, { sitemap = true } = {}) {
+const lastmods = {};
+function write(urlPath, html, { sitemap = true, source } = {}) {
   const file = urlPath.endsWith('/') ? path.join(urlPath, 'index.html') : urlPath;
   const abs = path.join(ROOT, file);
   fs.mkdirSync(path.dirname(abs), { recursive: true });
   fs.writeFileSync(abs, html);
-  if (sitemap) outputs.push(urlPath);
+  if (sitemap) {
+    outputs.push(urlPath);
+    lastmods[urlPath] = source ? lastmodOf(source) : BUILD_DATE;
+  }
 }
 
 // Static pages
@@ -597,7 +614,7 @@ for (const [key, page] of Object.entries(pages)) {
 
   const hreflangs = getHreflangs(page.path);
   const noindex = key === 'notFound' || page.noindex === true;
-  write(page.path, layout({ urlPath: page.path, title: page.title, description: page.description, body, active: key, jsonLd, noindex, lang: pageLang, hreflangs }), { sitemap: !noindex });
+  write(page.path, layout({ urlPath: page.path, title: page.title, description: page.description, body, active: key, jsonLd, noindex, lang: pageLang, hreflangs }), { sitemap: !noindex, source: `src/${page.src}` });
 }
 
 // Service mappings for internal linking
@@ -681,7 +698,7 @@ for (const p of projects) {
   const ogImageExists = fs.existsSync(path.join(ROOT, 'images/og', `${p.slug}.jpg`));
   const ogImage = ogImageExists ? ogImagePath : img(p.hero).src;
 
-  write(urlPath, layout({ urlPath, title: seoTitle(p), description: pageDescription, body, active: 'work', jsonLd, ogType: 'article', ogImage }));
+  write(urlPath, layout({ urlPath, title: seoTitle(p), description: pageDescription, body, active: 'work', jsonLd, ogType: 'article', ogImage }), { source: 'data/projects.json' });
 }
 
 // Spanish case study pages
@@ -757,13 +774,13 @@ for (const pES of Array.isArray(projectsES) ? projectsES : Object.keys(projectsE
   const ogImageExists = fs.existsSync(path.join(ROOT, 'images/og', `${pES.slug}.jpg`));
   const ogImage = ogImageExists ? ogImagePath : img(p.hero).src;
 
-  write(urlPath, layout({ urlPath, title: seoTitle(pES), description: pageDescription, body, active: 'work', jsonLd, lang: 'es', ogType: 'article', ogImage }));
+  write(urlPath, layout({ urlPath, title: seoTitle(pES), description: pageDescription, body, active: 'work', jsonLd, lang: 'es', ogType: 'article', ogImage }), { source: 'data/projects-es.json' });
 }
 
 // Sitemap
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${outputs.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${BUILD_DATE}</lastmod></url>`).join('\n')}
+${outputs.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${lastmods[u]}</lastmod></url>`).join('\n')}
 </urlset>
 `;
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap);
