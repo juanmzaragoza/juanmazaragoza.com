@@ -585,6 +585,18 @@ for (const [key, page] of Object.entries(pages)) {
     jsonLd.push({ '@context': 'https://schema.org', '@type': 'Service', name: 'QA Automation for Laravel',
       description: page.description, provider: { '@id': `${SITE}/#person` }, areaServed: ['US', 'ES', 'MX', 'CO', 'PE', 'CL', 'AR', 'EC'],
       url: SITE + page.path });
+  } else if (key === 'serviceQAAutomationEN' || key === 'serviceAutomatizacionQAES') {
+    const homeLabel = isES ? 'Inicio' : 'Home';
+    const homePath = isES ? '/es/' : '/';
+    const servicesLabel = isES ? 'Servicios' : 'Services';
+    const servicesPath = isES ? '/es/services/' : '/services/';
+    jsonLd.push(breadcrumb([[homeLabel, homePath], [servicesLabel, servicesPath], [page.crumb, page.path]]));
+    jsonLd.push({ '@context': 'https://schema.org', '@type': 'Service', name: 'Test Automation Services',
+      description: 'Freelance test automation services specializing in Playwright and Pest for Laravel applications. Automated software testing suites for engineering teams.',
+      provider: { '@id': `${SITE}/#person` },
+      areaServed: [{ '@type': 'Country', name: 'United States' }, { '@type': 'Country', name: 'Argentina' }, { '@type': 'Country', name: 'Ecuador' }],
+      serviceType: ['Test Automation', 'Software Test Automation', 'QA Automation', 'Automated Software Testing', 'Regression Testing', 'End-to-End Testing'],
+      url: SITE + page.path });
   } else if (key !== 'notFound') {
     const isES = page.path.startsWith('/es/');
     const homeLabel = isES ? 'Inicio' : 'Home';
